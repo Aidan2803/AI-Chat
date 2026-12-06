@@ -41,14 +41,14 @@ public class ChatService {
         this.userRepository = userRepository;
     }
 
-    public List<MessageResponse> buildResponseHistory(Long conversationID){
-        conversationRepository.findById(conversationID).orElseThrow(() -> new ConversationNotFoundException("Could not find conversation by id " + conversationID));
+    public List<MessageResponse> buildResponseHistory(Long conversationID, String username){
+        conversationRepository.findByIdAndUserUsername(conversationID, username).orElseThrow(() ->
+                new ConversationNotFoundException("Could not find conversation by id for this user" + conversationID));
 
         return messageRepository.findByConversationIdOrderByIdAsc(conversationID)
                 .stream()
                 .map(m -> new MessageResponse(m.getId(), m.getText(), m.getMessageType(), m.getCreatedAt())).toList();
     }
-
 
     private List<ChatChunk> buildChatChunkListFromHistory(Long conversationID){
         return messageRepository.findByConversationIdOrderByIdAsc(conversationID)
@@ -57,11 +57,12 @@ public class ChatService {
     }
 
     @Transactional
-    public String processMessage(String message, Long conversationID){
-        System.out.println("processMessage with messageObj: " + message + "for conversationID: " + conversationID);
+    public String processMessage(String message, Long conversationID, String username){
+        ApplicationUser user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalStateException("Logged in user " + username + " not found"));
 
-        Conversation conversation = conversationRepository.findById(conversationID)
-                    .orElseThrow(() -> new ConversationNotFoundException("Conversation not found"));
+        Conversation conversation = conversationRepository.findByIdAndUserUsername(conversationID, username).orElseThrow(() ->
+                new ConversationNotFoundException("Could not find conversation by id for this user" + conversationID));
 
         ChatChunk chatChunk = new ChatChunk(MessageType.user, message);
         List<ChatChunk> messages = buildChatChunkListFromHistory(conversationID);
@@ -111,7 +112,7 @@ public class ChatService {
         ApplicationUser user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalStateException("Logged in user " + username + " not found"));
 
-        if (!conversationRepository.existsById(id)){
+        if (!conversationRepository.existsByIdAndUserUsername(id, username)){
             throw new ConversationNotFoundException("Conversation " + id + "not found");
         }
         conversationRepository.deleteById(id);
@@ -122,7 +123,7 @@ public class ChatService {
         ApplicationUser user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalStateException("Logged in user " + username + " not found"));
 
-        Conversation toUpdate = conversationRepository.findById(id)
+        Conversation toUpdate = conversationRepository.findByIdAndUserUsername(id, username)
                 .orElseThrow(() -> new ConversationNotFoundException("Conversation " + id + " not found"));
         toUpdate.setTitle(newTitle);
     }

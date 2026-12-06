@@ -28,7 +28,7 @@ public class ChatController {
 
     @GetMapping("/conversation/{id}")
     public List<MessageResponse> conversationHistory(@PathVariable Long id, Principal principal){
-        return chatService.buildResponseHistory(id);
+        return chatService.buildResponseHistory(id, principal.getName());
     }
 
     @PostMapping("/conversation/create")
@@ -44,7 +44,7 @@ public class ChatController {
 
     @PostMapping("/conversation/{id}/sendMessage")
     public ChatResponse sendMessageToConversation(@PathVariable Long id, @RequestBody ChatRequest request, Principal principal){
-        String reply = chatService.processMessage(request.message(), id);
+        String reply = chatService.processMessage(request.message(), id, principal.getName());
         return new ChatResponse(reply, id);
     }
 

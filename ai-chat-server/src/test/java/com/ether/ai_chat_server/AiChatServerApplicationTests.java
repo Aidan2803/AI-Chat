@@ -52,14 +52,15 @@ class AiChatServerApplicationTests {
 
 	@Test
 	void processMessageWorks() {
+        String username = "user1";
 		String messageToProcess = "My message";
 
 		ArgumentCaptor<Message> messageArgumentCaptor = ArgumentCaptor.forClass(Message.class);
 
-		when(conversationRepository.findById(1L)).thenReturn(Optional.of(new Conversation()));
+		when(conversationRepository.findByIdAndUserUsername(1L, username)).thenReturn(Optional.of(new Conversation()));
 		when(aiClient.ask(any())).thenReturn("This is a stub ai response here.");
 
-		String response = chatService.processMessage(messageToProcess, 1L);
+		String response = chatService.processMessage(messageToProcess, 1L, username);
 
         List<ChatChunk> listOfTestMessages = new ArrayList<>(List.of(new ChatChunk(MessageType.user, messageToProcess)));
 
@@ -77,10 +78,10 @@ class AiChatServerApplicationTests {
 	@Test
 	void processMessageThrowsWithoutConversation() {
 		String messageToProcess = "My message";
+        String username = "username";
 
-		when(conversationRepository.findById(1L)).thenReturn(Optional.empty());
-		assertThrows(ConversationNotFoundException.class, () -> chatService.processMessage(messageToProcess, 1L));
-
+		when(conversationRepository.findByIdAndUserUsername(1L, username)).thenReturn(Optional.empty());
+		assertThrows(ConversationNotFoundException.class, () -> chatService.processMessage(messageToProcess, 1L, username));
 	}
 
 	@Test
