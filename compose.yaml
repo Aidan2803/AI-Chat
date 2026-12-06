@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-ai_chat}
       POSTGRES_USER: ${POSTGRES_USER:-ai_chat_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ai_chat_password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Password is required}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -52,7 +52,7 @@ services:
     environment:
       DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-ai_chat}
       DB_USERNAME: ${POSTGRES_USER:-ai_chat_user}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-ai_chat_password}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Password is required}
       OLLAMA_BASE_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
       AI_SYSTEM_PROMPT: ${AI_SYSTEM_PROMPT:-}
